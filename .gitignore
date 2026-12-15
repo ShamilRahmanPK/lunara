@@ -13,3 +13,5 @@ coverage
 *.pem
 *.key
 
+# Database backups contain customer data
+backups/

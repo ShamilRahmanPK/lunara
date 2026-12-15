@@ -7,6 +7,7 @@ import '@/modules/whatsapp/clicks.model';
 import '@/modules/cms/banner.model';
 import '@/modules/cms/settings.model';
 import './counters';
+import './rate-limit';
 
 /** Make sure every collection and index (incl. unique + sparse) exists. */
 export async function syncAllIndexes(): Promise<void> {

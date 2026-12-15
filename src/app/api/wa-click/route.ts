@@ -11,7 +11,7 @@ const body = z.object({ productId: objectId, sku: z.string().optional(), page: z
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-    if (!rateLimit(`wa:${ip}`, 30, 60_000)) throw new AppError('RATE_LIMITED', 'Too many requests, try again shortly');
+    if (!(await rateLimit(`wa:${ip}`, 30, 60_000))) throw new AppError('RATE_LIMITED', 'Too many requests, try again shortly');
     const input = body.parse(await req.json().catch(() => ({})));
     const result = await logClickAndBuildUrl(
       input,
