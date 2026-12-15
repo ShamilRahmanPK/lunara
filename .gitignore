@@ -1,0 +1,15 @@
+node_modules
+.next
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+coverage
+
+# Never commit secrets: any env file or credentials file, except the example
+.env*
+!.env.example
+*credentials*
+*.pem
+*.key
+

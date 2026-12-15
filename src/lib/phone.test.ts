@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { normalizePhone, requirePhone, toWaDigits } from './phone';
+
+describe('phone', () => {
+  it('normalises 10-digit Indian numbers', () => {
+    expect(normalizePhone('98765 43210')).toBe('+919876543210');
+  });
+  it('handles +91, 91 and 0 prefixes', () => {
+    expect(normalizePhone('+91 98765-43210')).toBe('+919876543210');
+    expect(normalizePhone('919876543210')).toBe('+919876543210');
+    expect(normalizePhone('09876543210')).toBe('+919876543210');
+  });
+  it('returns null for invalid input', () => {
+    expect(normalizePhone('12345')).toBeNull();
+    expect(normalizePhone('')).toBeNull();
+    expect(normalizePhone('abc')).toBeNull();
+  });
+  it('requirePhone throws on invalid', () => {
+    expect(() => requirePhone('123')).toThrow();
+  });
+  it('strips + for wa.me', () => {
+    expect(toWaDigits('+919876543210')).toBe('919876543210');
+  });
+});

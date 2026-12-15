@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, ::before, ::after { border-color: rgb(var(--mist)); }
+}
+
+/* Brand tokens as RGB channels so Tailwind opacity modifiers work (bg-brand/90). Swap here to rebrand. */
+:root {
+  --brand: 18 51 45; /* emerald night */
+  --brand-deep: 12 36 32;
+  --accent: 184 147 90; /* antique gold: lines, fills */
+  --accent-deep: 138 106 45; /* gold for text (AA on pearl) */
+  --surface: 251 250 247; /* pearl */
+  --ink: 28 27 25;
+  --mist: 231 227 218;
+  --blush: 241 230 225;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  background: rgb(var(--surface));
+  color: rgb(var(--ink));
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, .font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400; /* Gilda Display ships one weight */
+}
+::selection {
+  background: rgb(var(--accent) / 0.35);
+}
+:focus-visible {
+  outline: 2px solid rgb(var(--accent-deep));
+  outline-offset: 3px;
+}
+
+/* The signature: a double gold line, after the zari border of a Kerala kasavu saree. */
+.zari {
+  height: 5px;
+  background:
+    linear-gradient(rgb(var(--accent)), rgb(var(--accent))) 0 0 / 100% 1px no-repeat,
+    linear-gradient(rgb(var(--accent)), rgb(var(--accent))) 0 4px / 100% 1px no-repeat;
+}
+
+/* Underline that draws in from the left on hover */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.45s var(--ease-out);
+}
+.link-draw:hover,
+.link-draw:focus-visible,
+.link-draw[aria-current='page'] {
+  background-size: 100% 1px;
+}
+
+/* One orchestrated moment: the hero text rises in and the gold frame traces itself once. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes trace {
+  to { stroke-dashoffset: 0; }
+}
+.hero-rise {
+  animation: rise 1s var(--ease-out) both;
+}
+.hero-frame rect {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trace 2.2s var(--ease-out) 0.2s forwards;
+}
+
+/* Primary button: gold light sweeps across on hover */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--ease-out), background-color 0.3s;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(var(--accent) / 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.btn-sheen:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.9s var(--ease-out);
+}
+.btn-sheen:hover { transform: translateY(-1px); }
+.btn-sheen:active { transform: translateY(0) scale(0.99); }
+
+/* Native <details> accordion marker */
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .plus-v { transform: scaleY(0); }
+.plus-v { transform-origin: center; transition: transform 0.3s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hero-frame rect { stroke-dashoffset: 0; }
+}
+
+/* Filter sheet: slides up on phones, in from the right on larger screens */
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+dialog.sheet[open] { animation: sheet-up 0.45s var(--ease-out); }
+dialog.sheet[open]::backdrop { animation: fade 0.3s ease-out; }
+@media (min-width: 768px) { dialog.sheet[open] { animation-name: sheet-in; } }
