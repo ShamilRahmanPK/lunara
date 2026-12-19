@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { toCard } from '@/lib/public';
 import { CategoryTiles } from '@/components/shop/CategoryTiles';
+import { HeroFallback } from '@/components/shop/HeroFallback';
 import { HeroCarousel, type Slide } from '@/components/shop/HeroCarousel';
 import { HowItWorks } from '@/components/shop/HowItWorks';
 import { ProductGrid } from '@/components/shop/ProductCard';
@@ -34,9 +35,7 @@ export default async function HomePage() {
       {slides.length > 0 ? (
         <HeroCarousel slides={slides}><HeroCopy waUrl={buildEnquiryWaUrl(settings.whatsappNumber)} /></HeroCarousel>
       ) : (
-        <section className="relative isolate flex min-h-[70svh] items-center bg-brand-deep">
-          <div className="mx-auto w-full max-w-6xl px-8 md:px-12"><HeroCopy waUrl={buildEnquiryWaUrl(settings.whatsappNumber)} /></div>
-        </section>
+        <HeroFallback><HeroCopy waUrl={buildEnquiryWaUrl(settings.whatsappNumber)} /></HeroFallback>
       )}
       <TrustStrip />
 

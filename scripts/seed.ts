@@ -23,7 +23,8 @@ const CATEGORIES = [
 
 async function main() {
   const env = getEnv();
-  await connectDb();
+  const mongoose = await connectDb();
+  console.log(`Seeding database: ${mongoose.connection.name}`); // the name only, never the connection string
 
   // Categories + product counters (never overwrite existing values)
   for (const [i, c] of CATEGORIES.entries()) {

@@ -3,7 +3,8 @@ import { siteUrl } from '@/lib/site';
 import { connectDb } from '@/lib/db';
 import { Category, Product } from '@/modules/catalog/model';
 
-export const revalidate = 3600;
+// Built on request, not at deploy time, so a deploy never depends on the database being reachable at that moment.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connectDb();
