@@ -6,6 +6,9 @@ export type AdminDoc = {
   passwordHash: string;
   role: 'owner' | 'staff';
   lastLoginAt?: Date;
+  isActive: boolean;
+  tokenVersion: number; // raised to end every login of this admin at once
+  passwordChangedAt?: Date;
 };
 
 const adminSchema = new Schema<AdminDoc>(
@@ -15,6 +18,9 @@ const adminSchema = new Schema<AdminDoc>(
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['owner', 'staff'], required: true, default: 'staff' },
     lastLoginAt: Date,
+    isActive: { type: Boolean, default: true },
+    tokenVersion: { type: Number, default: 0 },
+    passwordChangedAt: Date,
   },
   { timestamps: true },
 );

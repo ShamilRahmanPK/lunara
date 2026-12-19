@@ -3,6 +3,7 @@ import { requireActor } from '@/lib/session';
 import { getSettings } from '@/modules/cms/service';
 import { DEFAULT_DELIVERY_ESTIMATE, DEFAULT_RETURNS_POLICY } from '@/modules/cms/settings.model';
 import { SettingsForm } from '@/components/admin/SettingsForm';
+import { AccountPanel } from '@/components/admin/AccountPanel';
 import { LogoutButton } from '@/components/admin/LogoutButton';
 
 export const dynamic = 'force-dynamic';
@@ -38,6 +39,7 @@ export default async function SettingsPage() {
           contact: { email: s.contact?.email ?? '', phone: s.contact?.phone ?? '', address: s.contact?.address ?? '', instagram: s.contact?.instagram ?? '' },
         }}
       />
+      <AccountPanel />
       <div className="mt-8">
         <LogoutButton />
       </div>

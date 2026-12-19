@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     });
     await clearLimit(key);
     const res = NextResponse.json({ ok: true, name: admin.name, role: admin.role });
-    res.cookies.set(SESSION_COOKIE, await signSession({ sub: admin.id, role: admin.role }), sessionCookieOptions);
+    res.cookies.set(SESSION_COOKIE, await signSession({ sub: admin.id, role: admin.role, v: admin.tokenVersion }), sessionCookieOptions);
     return res;
   } catch (e) {
     const { status, body } = toErrorResponse(e);
