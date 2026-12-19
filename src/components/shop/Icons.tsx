@@ -21,3 +21,6 @@ export const IconPlus = (p: { className?: string }) => (
 export const IconInstagram = (p: { className?: string }) => (
   <svg {...base} {...p}><rect x="4" y="4" width="16" height="16" rx="4.5" /><circle cx="12" cy="12" r="3.6" /><circle cx="16.8" cy="7.2" r=".6" fill="currentColor" /></svg>
 );
+export const IconBag = (p: { className?: string }) => (
+  <svg {...base} {...p}><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8" /></svg>
+);

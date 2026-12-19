@@ -7,7 +7,7 @@ import { api, btnGhost, btnPrimary, Field, inputCls, Toggle } from './fields';
 import { PhotoUploader, type Img } from './PhotoUploader';
 import { VideoUploader, type Vid } from './VideoUploader';
 
-type Variant = { size: string; color: string; stock: number };
+type Variant = { size: string; color: string; stock: string }; // stock is text while typing so the box can be cleared
 export type ProductFormValue = {
   id?: string;
   code?: string;
@@ -50,9 +50,10 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [price, setPrice] = useState(rupeeStr(initial.price));
+  const [weight, setWeight] = useState(String(initial.weightGrams));
   const [compare, setCompare] = useState(rupeeStr(initial.compareAtPrice));
   const [variants, setVariants] = useState<Variant[]>(
-    initial.variants.length ? initial.variants.map((x) => ({ size: x.size ?? '', color: x.color ?? '', stock: x.stock })) : [{ size: '', color: '', stock: 0 }],
+    initial.variants.length ? initial.variants.map((x) => ({ size: x.size ?? '', color: x.color ?? '', stock: String(x.stock) })) : [{ size: '', color: '', stock: '0' }],
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -75,10 +76,10 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
         compareAtPrice: compare ? rupeesToPaise(Number(compare)) : undefined,
         material: v.material || undefined,
         tags: v.tags.split(',').map((t) => t.trim()).filter(Boolean),
-        weightGrams: Number(v.weightGrams),
+        weightGrams: Number(weight),
         images: v.images,
         video: v.video ?? (v.id ? null : undefined),
-        variants: variants.map((x) => ({ size: x.size || undefined, color: x.color || undefined, stock: Number(x.stock) || 0 })),
+        variants: variants.map((x) => ({ size: x.size || undefined, color: x.color || undefined, stock: Math.max(0, Math.floor(Number(x.stock))) || 0 })),
         isAntiTarnish: v.isAntiTarnish,
         isFeatured: v.isFeatured,
         isNewArrival: v.isNewArrival,
@@ -161,14 +162,14 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
             <div key={i} className="grid grid-cols-[1fr_1fr_5rem_auto] gap-2">
               <input aria-label="Size" placeholder="Size" className={inputCls} value={x.size} onChange={(e) => setVariant(i, { size: e.target.value })} />
               <input aria-label="Colour" placeholder="Colour" className={inputCls} value={x.color} onChange={(e) => setVariant(i, { color: e.target.value })} />
-              <input aria-label="Stock" type="number" min={0} inputMode="numeric" className={inputCls} value={x.stock} onChange={(e) => setVariant(i, { stock: Number(e.target.value) })} />
+              <input aria-label="Stock" inputMode="numeric" placeholder="0" className={inputCls} value={x.stock} onChange={(e) => setVariant(i, { stock: e.target.value.replace(/\D/g, '') })} />
               <button type="button" className="min-h-12 min-w-11 text-red-700" aria-label="Remove option" disabled={variants.length === 1} onClick={() => setVariants(variants.filter((_, j) => j !== i))}>
                 ✕
               </button>
             </div>
           ))}
         </div>
-        <button type="button" className={`${btnGhost} mt-2`} onClick={() => setVariants([...variants, { size: '', color: '', stock: 0 }])}>
+        <button type="button" className={`${btnGhost} mt-2`} onClick={() => setVariants([...variants, { size: '', color: '', stock: '0' }])}>
           + Add option
         </button>
       </section>
@@ -180,8 +181,8 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
         <Field label="Material">
           <input className={inputCls} value={v.material} onChange={(e) => set('material', e.target.value)} />
         </Field>
-        <Field label="Weight (grams)" hint="Needed for courier later">
-          <input required type="number" min={1} inputMode="numeric" className={inputCls} value={v.weightGrams} onChange={(e) => set('weightGrams', Number(e.target.value))} />
+        <Field label="Weight (grams)" hint="In grams. Decimals are fine, like 7.5">
+          <input required inputMode="decimal" placeholder="e.g. 7.5" className={inputCls} value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^\d.]/g, '').replace(/^(\d*\.\d*).*$/, '$1'))} />
         </Field>
       </div>
       <Field label="Tags" hint="Comma separated, e.g. hoops, gold, party">

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatPaise } from '@/lib/money';
 import { IconInstagram, IconSearch } from '@/components/shop/Icons';
+import { BasketLink } from '@/components/shop/BasketLink';
 import { WhatsAppFab } from '@/components/shop/WhatsAppFab';
 import { listCategories } from '@/modules/catalog/service';
 import { getSettings } from '@/modules/cms/service';
@@ -27,13 +28,12 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <Link href="/" className="text-center font-display text-[28px] leading-none tracking-[0.04em] md:text-[34px]">
             {settings.storeName}
           </Link>
-          <div className="flex justify-end">
-            {insta ? (
-              <a href={insta} target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-11 w-11 items-center justify-end text-ink/80 transition-colors hover:text-accent-deep">
+          <div className="flex items-center justify-end">
+            <BasketLink />
+            {insta && (
+              <a href={insta} target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-11 w-11 items-center justify-center text-ink/80 transition-colors hover:text-accent-deep">
                 <IconInstagram className="h-6 w-6" />
               </a>
-            ) : (
-              <span className="h-11 w-11" />
             )}
           </div>
         </div>

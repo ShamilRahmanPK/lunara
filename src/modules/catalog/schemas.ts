@@ -30,7 +30,7 @@ export const productInput = z.object({
   price: paise,
   compareAtPrice: paise.optional(),
   variants: z.array(variantInput).default([]), // empty => one default variant
-  weightGrams: z.number().int().min(1),
+  weightGrams: z.number().min(0.1),
   dimensionsCm: z.object({ l: z.number(), b: z.number(), h: z.number() }).optional(),
   isActive: z.boolean().default(true),
   isFeatured: z.boolean().default(false),

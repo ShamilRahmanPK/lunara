@@ -50,3 +50,17 @@ export function buildTrackingWaUrl(
 export function buildEnquiryWaUrl(whatsappNumber: string, message = "Hi Lunara, I have a question."): string {
   return buildWaUrl(whatsappNumber, message);
 }
+
+type BasketMessageLine = { title: string; code: string; variant: string; qty: number; unitPrice: number; url: string };
+
+/** One message for a whole basket. Prices come from the server. */
+export function buildBasketMessage(p: { lines: BasketMessageLine[]; totalPaise: number }): string {
+  const items = p.lines
+    .map((l, i) => `${i + 1}. ${l.title} (${l.code})${l.variant ? ` - ${l.variant}` : ''}\n   ${l.qty} x ${formatPaise(l.unitPrice)} = ${formatPaise(l.unitPrice * l.qty)}\n   ${l.url}`)
+    .join('\n');
+  return `Hi Lunara, I'd like to order ${p.lines.length === 1 ? 'this piece' : `these ${p.lines.length} pieces`}:\n${items}\n\nItems total: ${formatPaise(p.totalPaise)}\nPlease confirm they are in stock and the delivery charge.`;
+}
+
+export function buildBasketWaUrl(settings: { whatsappNumber: string }, p: Parameters<typeof buildBasketMessage>[0]): string {
+  return buildWaUrl(settings.whatsappNumber, buildBasketMessage(p));
+}

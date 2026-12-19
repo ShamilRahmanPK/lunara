@@ -101,7 +101,7 @@ const productSchema = new Schema<ProductDoc>(
       type: [variantSchema],
       validate: [(v: Variant[]) => v.length >= 1, 'A product needs at least one variant'],
     },
-    weightGrams: { type: Number, required: true, min: 1 },
+    weightGrams: { type: Number, required: true, min: 0.1 },
     dimensionsCm: new Schema({ l: Number, b: Number, h: Number }, { _id: false }),
     isActive: { type: Boolean, default: true },
     isFeatured: { type: Boolean, default: false },

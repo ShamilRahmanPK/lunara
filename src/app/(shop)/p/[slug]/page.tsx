@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
 
             <div className="mt-8 border-l border-accent pl-4 text-[15px] leading-relaxed text-ink/75">
-              Tap the button and your message to us is already written, with this piece and its price. We confirm it is in stock, share our UPI details, then pack and post it by India Post. You get the tracking number on WhatsApp.
+              Tap Buy now and WhatsApp opens with your message to us already written, with this piece and its price. Want more than one piece? Add them to your basket and send everything together. We confirm it is in stock, share our UPI details, then pack and post it by India Post. You get the tracking number on WhatsApp.
             </div>
 
             <div className="mt-10">

@@ -81,4 +81,11 @@ d('catalog listing (integration)', () => {
     const audit = await AuditLog.findOne({ action: 'product.delete', entityId: p._id }).lean();
     expect(audit?.before).toMatchObject({ title: 'Delete Me' });
   });
+
+  it('accepts a weight with decimals like 7.5 g and rejects zero', async () => {
+    const cat = String((await Category.findOne({ slug: 'earrings' }))!._id);
+    const p = await createProduct({ title: 'Light Studs', categoryId: cat, price: 9900, weightGrams: 7.5, variants: [{ stock: 2 }] }, owner);
+    expect(p.weightGrams).toBe(7.5);
+    await expect(createProduct({ title: 'No Weight', categoryId: cat, price: 9900, weightGrams: 0, variants: [{ stock: 2 }] }, owner)).rejects.toBeTruthy();
+  });
 });
