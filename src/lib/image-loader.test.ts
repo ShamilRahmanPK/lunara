@@ -15,3 +15,11 @@ describe('image loader', () => {
     expect(cloudinaryUrl('https://example.com/a.jpg', 100)).toBeNull();
   });
 });
+
+import { previewImage } from './image-loader';
+describe('previewImage', () => {
+  it('makes a small 1200x630 JPEG for Cloudinary photos and leaves other URLs alone', () => {
+    expect(previewImage(url)).toBe('https://res.cloudinary.com/demo/image/upload/f_jpg,q_auto:good,c_fill,g_auto,w_1200,h_630/v1712345678/lunara/products/abc.jpg');
+    expect(previewImage('/dummy/x.svg')).toBe('/dummy/x.svg');
+  });
+});

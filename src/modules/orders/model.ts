@@ -10,6 +10,8 @@ export type OrderItem = {
   variantLabel?: string;
   price: number;
   qty: number;
+  /** Pieces we did not have in stock when a forced order was saved. Not put back if the order is cancelled. */
+  stockShort?: number;
 };
 
 export type OrderDoc = {
@@ -103,6 +105,7 @@ const orderSchema = new Schema<OrderDoc>(
             variantLabel: String,
             price: { type: Number, required: true, min: 0, validate: Number.isInteger },
             qty: { type: Number, required: true, min: 1, validate: Number.isInteger },
+            stockShort: { type: Number, min: 1, validate: Number.isInteger },
           },
           { _id: false },
         ),

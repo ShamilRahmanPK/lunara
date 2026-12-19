@@ -8,6 +8,7 @@ const ALLOWED: [OrderStatus, OrderStatus][] = [
   ['confirmed', 'cancelled'],
   ['packed', 'shipped'],
   ['packed', 'confirmed'],
+  ['packed', 'cancelled'],
   ['shipped', 'out_for_delivery'],
   ['shipped', 'delivered'],
   ['shipped', 'returned'],

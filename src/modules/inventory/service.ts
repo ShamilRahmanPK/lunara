@@ -16,8 +16,9 @@ export async function decrementStock(
   lines: StockLine[],
   session: ClientSession,
   opts: { force?: boolean } = {},
-): Promise<{ flagged: string[] }> {
+): Promise<{ flagged: string[]; shortBy: Record<string, number> }> {
   const short: string[] = [];
+  const shortBy: Record<string, number> = {};
   for (const { sku, qty } of lines) {
     const res = await Product.updateOne(
       { variants: { $elemMatch: { sku, stock: { $gte: qty } } } },
@@ -27,35 +28,18 @@ export async function decrementStock(
     if (res.modifiedCount === 1) continue;
     short.push(sku);
     if (opts.force) {
-      await Product.updateOne(
-        { 'variants.sku': sku },
-        [
-          {
-            $set: {
-              variants: {
-                $map: {
-                  input: '$variants',
-                  as: 'v',
-                  in: {
-                    $cond: [
-                      { $eq: ['$$v.sku', sku] },
-                      { $mergeObjects: ['$$v', { stock: { $max: [0, { $subtract: ['$$v.stock', qty] }] } }] },
-                      '$$v',
-                    ],
-                  },
-                },
-              },
-            },
-          },
-        ],
-        { session, updatePipeline: true },
-      );
+      // Take what is really there and remember the shortfall, so cancelling later puts back only what was taken.
+      const doc = await Product.findOne({ 'variants.sku': sku }, { 'variants.$': 1 }).session(session).lean();
+      const have = Math.max(0, doc?.variants?.[0]?.stock ?? 0);
+      const take = Math.min(have, qty);
+      if (take > 0) await Product.updateOne({ 'variants.sku': sku }, { $inc: { 'variants.$.stock': -take } }, { session });
+      shortBy[sku] = qty - take;
     }
   }
   if (short.length && !opts.force) {
     throw new AppError('INSUFFICIENT_STOCK', `Not enough stock for: ${short.join(', ')}`, { skus: short });
   }
-  return { flagged: short };
+  return { flagged: short, shortBy };
 }
 
 export async function restoreStock(lines: StockLine[], session: ClientSession): Promise<void> {

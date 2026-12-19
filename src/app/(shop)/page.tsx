@@ -24,6 +24,8 @@ export default async function HomePage() {
     listActiveBanners('home_hero'),
     listActiveBanners('home_strip'),
   ]);
+  // only pieces that have really sold: a new shop has none yet, and the section stays hidden until it does
+  const bestSellers = popular.items.filter((p) => p.soldCount > 0).slice(0, 4);
   const slides: Slide[] = banners.map((b) => ({ id: String(b._id), desktop: b.image.url, mobile: b.mobileImage?.url, alt: 'Lunara collection' }));
   const insta = settings.contact?.instagram;
 
@@ -39,20 +41,24 @@ export default async function HomePage() {
       <TrustStrip />
 
       <div className="mx-auto max-w-6xl space-y-24 px-4 py-20 md:px-6 md:py-28">
-        <section>
-          <SectionHeading title="Shop by category" />
-          <CategoryTiles items={cats} />
-        </section>
+        {cats.length > 0 && (
+          <section>
+            <SectionHeading title="Shop by category" />
+            <CategoryTiles items={cats} />
+          </section>
+        )}
 
         <section id="new-arrivals" className="scroll-mt-32">
           <SectionHeading title="New arrivals" note="The latest pieces to reach our shelves." />
           <ProductGrid items={fresh.items.slice(0, 8).map(toCard)} />
         </section>
 
-        <section>
-          <SectionHeading title="Best sellers" note="The pieces our customers order again and again." />
-          <ProductGrid items={popular.items.slice(0, 4).map(toCard)} />
-        </section>
+        {bestSellers.length > 0 && (
+          <section>
+            <SectionHeading title="Best sellers" note="The pieces our customers have ordered most." />
+            <ProductGrid items={bestSellers.map(toCard)} />
+          </section>
+        )}
 
         {strips.map((b) => {
           const band = (

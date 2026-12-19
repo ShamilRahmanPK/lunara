@@ -191,4 +191,18 @@ d('catalog + orders (integration)', () => {
     expect(r.daily.reduce((sum, d) => sum + d.revenue, 0)).toBe(r.revenue);
     await expect(salesReport({}, undefined as never)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
   });
+
+  it('cancelling a forced low-stock order puts back only what was really taken', async () => {
+    const o = await createManualOrder(orderInput(sku, 5, { force: true }), owner); // only 3 in stock
+    expect(await stockOf(sku)).toBe(0);
+    expect(o.items[0]!.stockShort).toBe(2);
+    await changeStatus(String(o._id), 'cancelled', { by: 'admin', adminId: owner.adminId });
+    expect(await stockOf(sku)).toBe(3); // not 5
+  });
+  it('a packed order can be cancelled directly and its stock returns', async () => {
+    const o = await createManualOrder(orderInput(sku, 2), owner);
+    await changeStatus(String(o._id), 'packed', { by: 'admin', adminId: owner.adminId });
+    await changeStatus(String(o._id), 'cancelled', { by: 'admin', adminId: owner.adminId });
+    expect(await stockOf(sku)).toBe(3);
+  });
 });

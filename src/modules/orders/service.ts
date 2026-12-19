@@ -23,6 +23,8 @@ type ChangeOpts = {
 };
 
 const lines = (o: Pick<OrderDoc, 'items'>) => o.items.map((i) => ({ sku: i.sku, qty: i.qty }));
+/** What goes back on the shelf: everything that was taken, not the pieces we never had. */
+const restoreLines = (o: Pick<OrderDoc, 'items'>) => o.items.map((i) => ({ sku: i.sku, qty: i.qty - (i.stockShort ?? 0) })).filter((l) => l.qty > 0);
 
 /**
  * The ONLY place an order's `status` is changed.
@@ -49,7 +51,7 @@ export async function changeStatus(orderId: string, to: OrderStatus, opts: Chang
       const restoring =
         (to === 'cancelled' && (from === 'confirmed' || from === 'packed')) || to === 'returned';
       if (restoring && opts.restock !== false) {
-        await restoreStock(lines(order), session);
+        await restoreStock(restoreLines(order), session);
       }
 
       // Side fields
@@ -166,7 +168,8 @@ export async function createManualOrder(raw: unknown, actor: Actor) {
   try {
     let created!: OrderDoc & { _id: Types.ObjectId };
     await session.withTransaction(async () => {
-      const { flagged } = await decrementStock(lines({ items }), session, { force: input.force });
+      const { flagged, shortBy } = await decrementStock(lines({ items }), session, { force: input.force });
+      for (const it of items) if (shortBy[it.sku]) it.stockShort = shortBy[it.sku];
       const [order] = await Order.create(
         [
           {

@@ -15,7 +15,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   pending_payment: ['confirmed', 'cancelled'],
   confirmed: ['packed', 'cancelled'],
-  packed: ['shipped', 'confirmed'],
+  packed: ['shipped', 'confirmed', 'cancelled'],
   shipped: ['out_for_delivery', 'delivered', 'returned'],
   out_for_delivery: ['delivered', 'returned'],
   delivered: ['returned'],

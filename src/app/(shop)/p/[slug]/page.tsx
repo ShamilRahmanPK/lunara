@@ -1,3 +1,4 @@
+import { previewImage } from '@/lib/image-loader';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formatPaise } from '@/lib/money';
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: p.seo?.title ?? `${p.title} | Lunara`,
     description: p.seo?.description ?? p.description.slice(0, 150),
-    openGraph: { images: p.images[0] ? [p.images[0].url] : [] },
+    openGraph: { images: p.images[0] ? [previewImage(p.images[0].url)] : [] },
   };
 }
 

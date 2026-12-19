@@ -82,6 +82,12 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             <p className="font-display text-2xl">Nothing matches those filters</p>
             <Link href={`/c/${slug}`} className="link-draw mt-3 inline-block text-accent-deep">Clear all filters</Link>
           </div>
+        ) : items.length === 0 ? (
+          <div className="py-16 text-center">
+            <p className="font-display text-2xl">New {cat.name.toLowerCase()} are on the way</p>
+            <p className="mt-2 text-[15px] text-ink/60">Message us on WhatsApp and we will tell you what is coming.</p>
+            <Link href="/" className="link-draw mt-4 inline-block text-accent-deep">Back to the shop</Link>
+          </div>
         ) : (
           <ProductGrid items={items.map(toCard)} />
         )}

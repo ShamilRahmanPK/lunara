@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+
+# Next.js pins an old postcss with known issues; use the patched one
+overrides:
+  "next>postcss": "^8.5.23"

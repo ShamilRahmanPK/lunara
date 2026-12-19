@@ -12,6 +12,12 @@ export function cloudinaryUrl(src: string, width: number, quality?: number | 'au
   return `${m[1]}f_auto,${q},c_limit,w_${width}/${m[2]}`;
 }
 
+/** A link-preview picture (WhatsApp, Facebook): a small JPEG at 1200x630, however big the original upload was. */
+export function previewImage(src: string): string {
+  const m = CLOUDINARY.exec(src);
+  return m ? `${m[1]}f_jpg,q_auto:good,c_fill,g_auto,w_1200,h_630/${m[2]}` : src;
+}
+
 export default function imageLoader({ src, width, quality }: { src: string; width: number; quality?: number }): string {
   return cloudinaryUrl(src, width, quality) ?? `${src}${src.includes('?') ? '&' : '?'}w=${width}`;
 }
