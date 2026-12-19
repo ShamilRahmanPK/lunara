@@ -23,3 +23,10 @@ export function requirePhone(input: string): string {
 export function toWaDigits(e164: string): string {
   return e164.replace(/^\+/, '');
 }
+
+/** For printing: "+919876543210" -> "98765 43210" (Indian numbers) or "+971 50 123 4567" (others). */
+export function formatPhone(e164: string): string {
+  const p = parsePhoneNumberFromString(e164);
+  if (!p) return e164;
+  return p.country === 'IN' ? p.formatNational().replace(/^0/, '') : p.formatInternational();
+}

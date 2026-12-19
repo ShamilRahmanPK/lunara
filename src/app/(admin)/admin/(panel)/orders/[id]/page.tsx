@@ -65,6 +65,13 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
         </section>
       )}
 
+      {status !== 'cancelled' && status !== 'pending_payment' && (
+        <section className="grid grid-cols-2 gap-3">
+          <Link href={`/admin/print/${String(o._id)}?type=label`} target="_blank" className="flex min-h-12 items-center justify-center border border-ink/25 transition-colors hover:border-accent-deep">Print address label</Link>
+          <Link href={`/admin/print/${String(o._id)}?type=slip`} target="_blank" className="flex min-h-12 items-center justify-center border border-ink/25 transition-colors hover:border-accent-deep">Print packing slip</Link>
+        </section>
+      )}
+
       <section>
         <h2 className="mb-2 font-medium">Items</h2>
         <ul className="divide-y border">

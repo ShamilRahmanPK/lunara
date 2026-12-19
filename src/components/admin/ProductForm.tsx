@@ -57,6 +57,8 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const set = <K extends keyof ProductFormValue>(k: K, val: ProductFormValue[K]) => setV((p) => ({ ...p, [k]: val }));
 
   async function save(e: React.FormEvent) {
@@ -95,6 +97,19 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
       setError(err instanceof Error ? err.message : 'Could not save');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function deleteForever() {
+    setDeleting(true);
+    setError('');
+    try {
+      await api(`/api/admin/products/${v.id}?permanent=true`, 'DELETE');
+      router.push('/admin/products');
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete');
+      setDeleting(false);
     }
   }
 
@@ -185,6 +200,29 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
       <button disabled={busy} className={`${btnPrimary} w-full`}>
         {busy ? 'Saving…' : v.id ? 'Save changes' : 'Add product'}
       </button>
+
+      {v.id && (
+        <section className="mt-4 border-t border-mist pt-6">
+          <h2 className="mb-1 text-xl">Remove this product</h2>
+          <p className="mb-3 text-[15px] text-ink/65">To stop selling it for now, untick “Show on website” above and save. You can bring it back any time.</p>
+          {!confirmDelete ? (
+            <button type="button" onClick={() => setConfirmDelete(true)} className={`${btnGhost} border-red-300 text-red-700`}>Delete forever…</button>
+          ) : (
+            <div role="alertdialog" aria-label="Confirm delete" className="space-y-3 border border-red-300 bg-white p-4">
+              <p className="text-[16px]">Delete <strong>{v.title}</strong> ({v.code}) for good?</p>
+              <ul className="list-disc space-y-1 pl-5 text-[15px] text-ink/70">
+                <li>It disappears from the shop and from your product list, and this cannot be undone.</li>
+                <li>Orders you already logged keep their details.</li>
+                <li>If you only want to stop selling it, hide it instead.</li>
+              </ul>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" disabled={deleting} onClick={deleteForever} className="min-h-12 bg-red-700 px-5 text-white disabled:opacity-60">{deleting ? 'Deleting…' : 'Yes, delete forever'}</button>
+                <button type="button" disabled={deleting} onClick={() => setConfirmDelete(false)} className={btnGhost}>Keep it</button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </form>
   );
 }

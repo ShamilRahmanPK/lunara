@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import { run } from '@/lib/api';
 import { revalidateStorefront } from '@/lib/revalidate';
 import { requireActor } from '@/lib/session';
-import { deactivateProduct, getProductAdmin, updateProduct } from '@/modules/catalog/service';
+import { deactivateProduct, deleteProductPermanently, getProductAdmin, updateProduct } from '@/modules/catalog/service';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -16,9 +16,12 @@ export const PATCH = (req: NextRequest, { params }: Ctx) =>
     return p;
   });
 
-export const DELETE = (_r: NextRequest, { params }: Ctx) =>
+/** DELETE hides the product; DELETE ?permanent=true removes it for good (owner only). */
+export const DELETE = (req: NextRequest, { params }: Ctx) =>
   run(async () => {
-    const p = await deactivateProduct((await params).id, await requireActor());
+    const actor = await requireActor();
+    const { id } = await params;
+    const p = req.nextUrl.searchParams.get('permanent') === 'true' ? await deleteProductPermanently(id, actor) : await deactivateProduct(id, actor);
     revalidateStorefront();
     return p;
   });

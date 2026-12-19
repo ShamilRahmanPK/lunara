@@ -22,3 +22,12 @@ describe('phone', () => {
     expect(toWaDigits('+919876543210')).toBe('919876543210');
   });
 });
+
+import { formatPhone } from './phone';
+describe('formatPhone', () => {
+  it('prints Indian numbers without the country code and others in full', () => {
+    expect(formatPhone('+919876543210')).toBe('98765 43210');
+    expect(formatPhone('+971501234567')).toBe('+971 50 123 4567');
+    expect(formatPhone('junk')).toBe('junk');
+  });
+});

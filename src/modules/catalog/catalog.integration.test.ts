@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeDb, hasDb, owner, resetDb } from '@/test/db';
+import { closeDb, hasDb, owner, resetDb, staff } from '@/test/db';
+import { AuditLog } from '../admin/audit.model';
 import { Category } from './model';
-import { createProduct, deactivateProduct, listProducts, listProductsAdmin, updateProduct } from './service';
+import { createProduct, deactivateProduct, deleteProductPermanently, listProducts, listProductsAdmin, updateProduct } from './service';
 
 const d = hasDb ? describe : describe.skip;
 
@@ -66,5 +67,18 @@ d('catalog listing (integration)', () => {
     const vid = { publicId: 'lunara/v', url: 'https://res.cloudinary.com/demo/video/upload/v.mp4' };
     expect((await updateProduct(String(p._id), { video: vid }, owner)).video?.url).toBe(vid.url);
     expect((await updateProduct(String(p._id), { video: null }, owner)).video ?? null).toBeNull();
+  });
+
+  it('deletes a product for good, owner only, and keeps a copy in the audit log', async () => {
+    const cat = String((await Category.findOne({ slug: 'earrings' }))!._id);
+    const p = await createProduct({ title: 'Delete Me', categoryId: cat, price: 10000, weightGrams: 5, variants: [{ stock: 1 }] }, owner);
+    await expect(deleteProductPermanently(String(p._id), staff)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(deleteProductPermanently(String(p._id), undefined as never)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    expect(await listProducts({ q: 'Delete Me' })).toMatchObject({ total: 1 });
+    await deleteProductPermanently(String(p._id), owner);
+    expect((await listProductsAdmin({ q: 'Delete Me' }, owner)).total).toBe(0);
+    await expect(deleteProductPermanently(String(p._id), owner)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    const audit = await AuditLog.findOne({ action: 'product.delete', entityId: p._id }).lean();
+    expect(audit?.before).toMatchObject({ title: 'Delete Me' });
   });
 });

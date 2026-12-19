@@ -133,6 +133,20 @@ export async function deactivateProduct(id: string, actor: Actor) {
   return p.toObject();
 }
 
+/**
+ * Permanently removes a product. Owner only. Orders already logged keep their own copy of the title, code and price,
+ * so history stays intact; photos stay in Cloudinary. The full record is kept in the audit log.
+ */
+export async function deleteProductPermanently(id: string, actor: Actor) {
+  assertActor(actor);
+  if (actor.role !== 'owner') throw new AppError('FORBIDDEN', 'Only the owner can delete a product for good. You can hide it instead.');
+  await connectDb();
+  const p = await Product.findByIdAndDelete(objectId.parse(id));
+  if (!p) throw new AppError('NOT_FOUND', 'Product not found');
+  await writeAudit({ adminId: actor.adminId, action: 'product.delete', entity: 'product', entityId: p._id, before: JSON.parse(JSON.stringify(p.toObject())) });
+  return { ok: true, code: p.code, title: p.title };
+}
+
 /* ---------------- Public reads ---------------- */
 
 export async function getProductBySlug(slug: string) {
