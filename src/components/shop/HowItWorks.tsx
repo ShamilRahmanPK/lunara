@@ -1,4 +1,4 @@
-const STEPS = [
+export const STEPS = [
   ['Choose your piece', 'Pick a size or colour and tap Order on WhatsApp. The piece, its code and price are already filled in.'],
   ['Chat with us', 'We confirm it is in stock and answer any questions, from sizes to styling.'],
   ['Pay securely', 'Pay by UPI or bank transfer, and send us your delivery address.'],

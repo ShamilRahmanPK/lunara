@@ -12,6 +12,7 @@ export async function getSettings(session?: ClientSession): Promise<SettingsDoc>
 
 /* ---------------- Admin: settings ---------------- */
 import { z } from 'zod';
+import { normalizeInstagram } from '@/lib/instagram';
 import { normalizePhone } from '@/lib/phone';
 import { type Actor, assertActor } from '../admin/actor';
 import { writeAudit } from '../admin/audit.service';
@@ -37,9 +38,18 @@ export const settingsPatch = z
       email: z.string().trim().optional(),
       phone: z.string().trim().optional(),
       address: z.string().trim().optional(),
-      instagram: z.string().trim().optional(),
+      instagram: z
+        .string()
+        .transform((v, ctx) => {
+          const link = normalizeInstagram(v);
+          if (link === null) ctx.addIssue({ code: 'custom', message: 'Enter your Instagram username (like @lunara) or its link' });
+          return link ?? '';
+        })
+        .optional(),
     }),
     lowStockThreshold: z.number().int().min(0),
+    deliveryEstimate: z.string().trim().min(1).max(100),
+    returnsPolicy: z.string().trim().min(1).max(4000),
   })
   .partial();
 

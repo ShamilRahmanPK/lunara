@@ -68,14 +68,20 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <div>
             <p className="mb-3 text-sm text-surface/60">Help</p>
             <ul className="space-y-2 text-[15px]">
+              <li><Link href="/how-to-order" className="link-draw">How to order</Link></li>
               <li><Link href="/shipping-returns" className="link-draw">Shipping and returns</Link></li>
               <li><Link href="/about" className="link-draw">About us</Link></li>
               <li><Link href="/contact" className="link-draw">Contact</Link></li>
+              <li><Link href="/privacy" className="link-draw">Privacy policy</Link></li>
+              <li><Link href="/terms" className="link-draw">Terms of sale</Link></li>
               {insta && <li><a href={insta} target="_blank" rel="noreferrer" className="link-draw">Instagram</a></li>}
             </ul>
           </div>
         </div>
-        <div className="border-t border-surface/10 py-5 text-center text-[13px] text-surface/50">© {new Date().getFullYear()} {settings.storeName}</div>
+        <div className="border-t border-surface/10 px-6 py-5 text-center text-[13px] leading-relaxed text-surface/50">
+          <p>Prices are in Indian rupees (₹). We deliver across India only.</p>
+          <p className="mt-1">© {new Date().getFullYear()} {settings.storeName}</p>
+        </div>
       </footer>
       <WhatsAppFab href={buildEnquiryWaUrl(settings.whatsappNumber)} />
     </>

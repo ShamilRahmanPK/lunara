@@ -1,8 +1,9 @@
 import { revalidatePath } from 'next/cache';
 
-/** Called after admin saves so storefront pages go live within seconds. */
+/**
+ * Called after admin saves so the whole storefront goes live within seconds.
+ * The layout (announcement bar, footer, WhatsApp number) is on every page, so everything under it is refreshed.
+ */
 export function revalidateStorefront() {
-  revalidatePath('/');
-  revalidatePath('/p/[slug]', 'page');
-  revalidatePath('/c/[slug]', 'page');
+  revalidatePath('/', 'layout');
 }

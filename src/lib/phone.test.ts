@@ -31,3 +31,9 @@ describe('formatPhone', () => {
     expect(formatPhone('junk')).toBe('junk');
   });
 });
+
+describe('formatPhone landlines', () => {
+  it('keeps the leading 0 of an Indian landline area code', () => {
+    expect(formatPhone('+914842345678')).toBe('0484 234 5678');
+  });
+});

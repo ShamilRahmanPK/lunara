@@ -16,6 +16,8 @@ export type SettingsValue = {
   whatsappMessageTemplate: string;
   trackingMessageTemplate: string;
   trackingLink: string;
+  deliveryEstimate: string;
+  returnsPolicy: string;
   contact: { email: string; phone: string; address: string; instagram: string };
 };
 
@@ -43,6 +45,8 @@ export function SettingsForm({ initial }: { initial: SettingsValue }) {
         whatsappMessageTemplate: v.whatsappMessageTemplate,
         trackingMessageTemplate: v.trackingMessageTemplate,
         trackingLink: v.trackingLink,
+        deliveryEstimate: v.deliveryEstimate,
+        returnsPolicy: v.returnsPolicy,
         contact: v.contact,
       });
       setMsg('Saved.');
@@ -87,9 +91,16 @@ export function SettingsForm({ initial }: { initial: SettingsValue }) {
       <Field label="Tracking website link">
         <input className={inputCls} value={v.trackingLink} onChange={(e) => set('trackingLink', e.target.value)} />
       </Field>
-      <h2 className="pt-2 font-medium">Contact page</h2>
+      <h2 className="pt-2 text-xl">Shipping and returns page</h2>
+      <Field label="Delivery time" hint="Shown to customers, for example “3 to 7 working days”">
+        <input className={inputCls} value={v.deliveryEstimate} onChange={(e) => set('deliveryEstimate', e.target.value)} />
+      </Field>
+      <Field label="Returns policy" hint="Leave a blank line between paragraphs. This appears on the Shipping and returns page.">
+        <textarea rows={12} className={`${inputCls} py-2`} value={v.returnsPolicy} onChange={(e) => set('returnsPolicy', e.target.value)} />
+      </Field>
+      <h2 className="pt-2 text-xl">Contact page</h2>
       {(['email', 'phone', 'address', 'instagram'] as const).map((k) => (
-        <Field key={k} label={k[0]!.toUpperCase() + k.slice(1)}>
+        <Field key={k} label={k[0]!.toUpperCase() + k.slice(1)} hint={k === 'instagram' ? 'Your @username or link. The Instagram icon in the website header and footer will open it.' : undefined}>
           <input className={inputCls} value={v.contact[k]} onChange={(e) => set('contact', { ...v.contact, [k]: e.target.value })} />
         </Field>
       ))}

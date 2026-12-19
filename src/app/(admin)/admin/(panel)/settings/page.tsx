@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireActor } from '@/lib/session';
 import { getSettings } from '@/modules/cms/service';
+import { DEFAULT_DELIVERY_ESTIMATE, DEFAULT_RETURNS_POLICY } from '@/modules/cms/settings.model';
 import { SettingsForm } from '@/components/admin/SettingsForm';
 import { LogoutButton } from '@/components/admin/LogoutButton';
 
@@ -32,6 +33,8 @@ export default async function SettingsPage() {
           whatsappMessageTemplate: s.whatsappMessageTemplate,
           trackingMessageTemplate: s.trackingMessageTemplate,
           trackingLink: s.trackingLink,
+          deliveryEstimate: s.deliveryEstimate ?? DEFAULT_DELIVERY_ESTIMATE,
+          returnsPolicy: s.returnsPolicy ?? DEFAULT_RETURNS_POLICY,
           contact: { email: s.contact?.email ?? '', phone: s.contact?.phone ?? '', address: s.contact?.address ?? '', instagram: s.contact?.instagram ?? '' },
         }}
       />

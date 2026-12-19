@@ -24,9 +24,9 @@ export function toWaDigits(e164: string): string {
   return e164.replace(/^\+/, '');
 }
 
-/** For printing: "+919876543210" -> "98765 43210" (Indian numbers) or "+971 50 123 4567" (others). */
+/** For printing: "+919876543210" -> "98765 43210", a landline keeps its area code "0484 234 5678", others "+971 50 123 4567". */
 export function formatPhone(e164: string): string {
   const p = parsePhoneNumberFromString(e164);
   if (!p) return e164;
-  return p.country === 'IN' ? p.formatNational().replace(/^0/, '') : p.formatInternational();
+  return p.country === 'IN' ? p.formatNational().replace(/^0(?=[6-9])/, '') : p.formatInternational();
 }
