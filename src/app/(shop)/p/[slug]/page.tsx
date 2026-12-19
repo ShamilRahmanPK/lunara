@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { formatPaise } from '@/lib/money';
 import { toCard, toVariants } from '@/lib/public';
 import { siteUrl } from '@/lib/site';
+import { SizeGuide } from '@/components/shop/SizeGuide';
+import { sizeGuideFor } from '@/lib/size-guides';
 import { Gallery } from '@/components/shop/Gallery';
 import { IconPlus } from '@/components/shop/Icons';
 import { OrderButton } from '@/components/shop/OrderButton';
@@ -41,6 +43,7 @@ export default async function ProductPage({ params }: Props) {
   const p = await getProductBySlug((await params).slug);
   if (!p) notFound();
   const [cat, related] = await Promise.all([getCategoryById(String(p.categoryId)), listRelated(String(p._id), String(p.categoryId))]);
+  const guide = sizeGuideFor(cat?.slug);
   const variants = toVariants(p);
   const inStock = variants.some((v) => v.stock > 0);
   const save = p.compareAtPrice && p.compareAtPrice > p.price ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
@@ -75,6 +78,7 @@ export default async function ProductPage({ params }: Props) {
             {p.isAntiTarnish && <p className="mt-4 inline-block border border-accent px-3 py-1.5 text-sm text-accent-deep">Anti-tarnish</p>}
 
             <div className="mt-8">
+              {guide && <SizeGuide guide={guide} />}
               <OrderButton productId={String(p._id)} variants={variants} basePrice={p.price} />
             </div>
 
